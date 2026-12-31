@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pocket</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page">
+    <div class="shell" id="shell">
+      <div class="top-strip">
+        <button type="button" class="pwr-switch on" id="pwr-btn">
+          <span class="pwr-knob"></span>
+          <span class="pwr-txt">ON</span>
+        </button>
+        <div class="top-lines">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <span class="model-tag">POCKET-89</span>
+      </div>
+
+      <div class="bezel">
+        <div class="bezel-head">
+          <span class="b-line"></span>
+          <span class="b-txt">DOT MATRIX LCD</span>
+          <span class="b-line"></span>
+        </div>
+
+        <div class="bezel-mid">
+          <div class="led-col">
+            <div class="led on" id="led"></div>
+            <span>POWER</span>
+          </div>
+          <div class="lcd-frame" id="lcd-frame">
+            <canvas id="lcd" width="160" height="144"></canvas>
+            <div class="lcd-grid" id="lcd-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="brand-row">
+        <span class="brand-name">pocket</span>
+      </div>
+
+      <div class="controls">
+        <div class="dpad">
+          <button type="button" class="dp dp-up" data-btn="up"></button>
+          <button type="button" class="dp dp-right" data-btn="right"></button>
+          <button type="button" class="dp dp-down" data-btn="down"></button>
+          <button type="button" class="dp dp-left" data-btn="left"></button>
+          <div class="dp-mid"></div>
+        </div>
+
+        <div class="ab-wrap">
+          <div class="ab-col">
+            <button type="button" class="ab-btn" data-btn="b"></button>
+            <span>B</span>
+          </div>
+          <div class="ab-col">
+            <button type="button" class="ab-btn" data-btn="a"></button>
+            <span>A</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pill-row">
+        <div class="pill-col">
+          <button type="button" class="pill-btn" data-btn="select"></button>
+          <span>SELECT</span>
+        </div>
+        <div class="pill-col">
+          <button type="button" class="pill-btn" data-btn="start"></button>
+          <span>START</span>
+        </div>
+      </div>
+
+      <div class="speaker">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="games/blocks.js"></script>
+  <script src="games/breaker.js"></script>
+  <script src="games/shooter.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
