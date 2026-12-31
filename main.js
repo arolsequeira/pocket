@@ -72,4 +72,81 @@ const host = {
   }
 };
 
+
+function openCart(id) {
+  if (!powerOn) return;
+  paused = false;
+  if (id === 'menu') {
+    mode = 'menu';
+    currentGame = null;
+    currentCart = 'menu';
+    return;
+  }
+
+  currentCart = id;
+  mode = 'game';
+  if (id === 'blocks') currentGame = makeBlocks();
+  else if (id === 'breaker') currentGame = makeBreaker();
+  else if (id === 'shooter') currentGame = makeShooter();
+  else if (id === 'dodge') currentGame = makeDodge();
+}
+
+function drawBoot(pal) {
+  ctx.fillStyle = pal[0];
+  ctx.fillRect(0, 0, 160, 144);
+  const y = Math.min(74, Math.floor(bootTime * 95));
+  ctx.fillStyle = pal[3];
+  ctx.font = 'bold 16px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('POCKET', 80, y);
+}
+
+function drawMenu(pal) {
+  ctx.fillStyle = pal[0];
+  ctx.fillRect(0, 0, 160, 144);
+
+  ctx.fillStyle = pal[3];
+  ctx.fillRect(0, 0, 160, 20);
+  ctx.fillStyle = pal[0];
+  ctx.font = 'bold 10px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('POCKET 4-IN-1', 80, 14);
+
+  ctx.font = 'bold 9px monospace';
+  for (let i = 0; i < CARTS.length; i++) {
+    const c = CARTS[i];
+    const y = 34 + i * 22;
+    if (i === menuIdx) {
+      ctx.fillStyle = pal[3];
+      ctx.fillRect(10, y - 10, 140, 16);
+      ctx.fillStyle = pal[0];
+    } else {
+      ctx.fillStyle = pal[3];
+    }
+    ctx.textAlign = 'left';
+    ctx.fillText((i === menuIdx ? '> ' : '  ') + c.label, 16, y + 1);
+    ctx.textAlign = 'right';
+    ctx.fillText('HI ' + host.getBest(c.id), 144, y + 1);
+  }
+
+  ctx.fillStyle = pal[2];
+  ctx.font = 'bold 8px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('A / START TO PLAY', 80, 134);
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  const pal = PALETTES[palIndex].cols;
+  if (mode === 'boot') {
+    bootTime += dt;
+    if (bootTime > 1.2) mode = 'menu';
+    drawBoot(pal);
+  } else if (mode === 'menu') {
+    drawMenu(pal);
+  }
+  requestAnimationFrame(loop);
+}
 requestAnimationFrame(loop);
