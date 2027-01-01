@@ -197,6 +197,7 @@ window.addEventListener('keyup', (e) => {
   setBtn(btn, false);
 });
 
+window.addEventListener('blur', releaseAll);
 
 document.querySelectorAll('[data-btn]').forEach(btn => {
   const name = btn.dataset.btn;
@@ -205,6 +206,8 @@ document.querySelectorAll('[data-btn]').forEach(btn => {
     setBtn(name, true);
   });
   btn.addEventListener('mouseup', () => setBtn(name, false));
+  // release if cursor drags off button
+  btn.addEventListener('mouseleave', () => setBtn(name, false));
   btn.addEventListener('touchstart', (e) => {
     e.preventDefault();
     setBtn(name, true);
@@ -213,6 +216,7 @@ document.querySelectorAll('[data-btn]').forEach(btn => {
     e.preventDefault();
     setBtn(name, false);
   });
+  btn.addEventListener('touchcancel', () => setBtn(name, false));
 });
 
 let last = performance.now();
