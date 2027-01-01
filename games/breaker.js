@@ -22,7 +22,9 @@ function makeBreaker() {
     const left = 5;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        const hp = 1;
+        if (num % 3 === 2 && (r + c) % 2 === 1) continue;
+        if (num % 3 === 0 && (c === 3 || c === 4) && r === rows - 1) continue;
+        const hp = r === 0 && num > 1 ? 2 : 1;
         bricks.push({
           x: left + c * (bw + gap),
           y: 22 + r * (bh + gap),
@@ -93,8 +95,11 @@ function makeBreaker() {
         ball.vy = Math.abs(ball.vy);
       }
 
-      if (ball.vy > 0 && ball.y >= PAD_Y - 3 && ball.x >= padX && ball.x <= padX + PAD_W) {
-        ball.vy = -ball.vy;
+      if (ball.vy > 0 && ball.y >= PAD_Y - 3 && ball.y <= PAD_Y + 5 && ball.x >= padX - 2 && ball.x <= padX + PAD_W + 2) {
+        ball.y = PAD_Y - 3;
+        const hit = (ball.x - (padX + PAD_W / 2)) / (PAD_W / 2);
+        ball.vx = hit * 95;
+        ball.vy = -Math.abs(ball.vy);
       }
 
       for (let i = bricks.length - 1; i >= 0; i--) {
