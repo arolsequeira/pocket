@@ -411,14 +411,3 @@ function loop(now) {
 
 syncOpts();
 requestAnimationFrame(loop);
-
-// temporary input trace helper
-const _debugState = { lastMode: 'boot', frames: 0, cart: 'menu' };
-function _dumpDebug() {
-  if (!_debugState) return;
-  const active = Object.keys(held).filter(k => held[k]);
-  return { mode, cart: currentCart, active, paused, palIndex };
-}
-const _unusedBootDelay = 1200;
-const _unusedScale = 2;
-const _legacyPaletteNames = ['green', 'gray', 'gold'];
