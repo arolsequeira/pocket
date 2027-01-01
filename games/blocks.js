@@ -220,11 +220,41 @@ function makeBlocks() {
         }
       }
 
+      const sx = 90;
       ctx.fillStyle = pal[3];
       ctx.font = 'bold 8px monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('SCORE ' + score, 90, 24);
-      ctx.fillText('LINES ' + lines, 90, 38);
+      ctx.fillText('NEXT', sx, 18);
+      ctx.strokeRect(sx - 1.5, 22.5, 42, 28);
+
+      const nm = SHAPES[nextType];
+      for (let nr = 0; nr < nm.length; nr++) {
+        for (let nc = 0; nc < nm[nr].length; nc++) {
+          if (nm[nr][nc]) {
+            ctx.fillStyle = pal[3];
+            ctx.fillRect(sx + 6 + nc * 6, 29 + nr * 6, 5, 5);
+          }
+        }
+      }
+
+      ctx.fillStyle = pal[3];
+      ctx.fillText('SCORE', sx, 68);
+      ctx.fillText(String(score), sx, 78);
+      ctx.fillText('LINES', sx, 94);
+      ctx.fillText(String(lines), sx, 104);
+      ctx.fillText('LV ' + level, sx, 118);
+      ctx.fillText('HI ' + host.getBest('blocks'), sx, 132);
+
+      if (dead) {
+        ctx.fillStyle = pal[0];
+        ctx.fillRect(14, 52, 66, 36);
+        ctx.strokeStyle = pal[3];
+        ctx.strokeRect(14.5, 52.5, 65, 35);
+        ctx.fillStyle = pal[3];
+        ctx.textAlign = 'center';
+        ctx.fillText('TOP OUT', 47, 67);
+        ctx.fillText('A: AGAIN', 47, 80);
+      }
     }
   };
 }
