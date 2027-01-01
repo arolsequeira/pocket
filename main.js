@@ -72,6 +72,115 @@ const host = {
   }
 };
 
+function makeDodge() {
+  let x = 74;
+  let y = 122;
+  let score = 0;
+  let timer = 0;
+  let spawn = 0.4;
+  let rocks = [];
+  let over = false;
+
+  function reset() {
+    x = 74;
+    y = 122;
+    score = 0;
+    timer = 0;
+    spawn = 0.4;
+    rocks = [];
+    over = false;
+  }
+
+  return {
+    reset,
+    update(dt, input, host) {
+      if (over) {
+        if (input.pressed.a || input.pressed.start) reset();
+        return;
+      }
+
+      const speed = 104;
+      if (input.held.left) x -= speed * dt;
+      if (input.held.right) x += speed * dt;
+      if (x < 4) x = 4;
+      if (x > 144) x = 144;
+
+      timer += dt;
+      const pts = Math.floor(timer * 10);
+      if (pts > score) {
+        score = pts;
+        host.saveScore('dodge', score);
+      }
+
+      spawn -= dt;
+      if (spawn <= 0) {
+        const w = 8 + Math.floor(Math.random() * 10);
+        rocks.push({
+          x: 4 + Math.random() * (152 - w),
+          y: 14,
+          w,
+          h: 8,
+          vy: 56 + Math.min(90, timer * 2.4) + Math.random() * 25
+        });
+        spawn = Math.max(0.18, 0.55 - timer * 0.008);
+      }
+
+      for (let i = rocks.length - 1; i >= 0; i--) {
+        const r = rocks[i];
+        r.y += r.vy * dt;
+        if (r.y > 148) {
+          rocks.splice(i, 1);
+          continue;
+        }
+        if (x < r.x + r.w && x + 12 > r.x && y < r.y + r.h && y + 10 > r.y) {
+          over = true;
+        }
+      }
+    },
+    draw(ctx, pal, host) {
+      ctx.fillStyle = pal[0];
+      ctx.fillRect(0, 0, 160, 144);
+
+      ctx.fillStyle = pal[3];
+      ctx.font = 'bold 8px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(String(score), 5, 10);
+      ctx.textAlign = 'right';
+      ctx.fillText('HI ' + host.getBest('dodge'), 155, 10);
+
+      for (const r of rocks) {
+        ctx.fillStyle = pal[2];
+        ctx.fillRect(Math.round(r.x), Math.round(r.y), r.w, r.h);
+        ctx.fillStyle = pal[3];
+        ctx.fillRect(Math.round(r.x) + 1, Math.round(r.y) + r.h - 2, r.w - 2, 2);
+      }
+
+      const px = Math.round(x);
+      const py = Math.round(y);
+      ctx.fillStyle = pal[3];
+      ctx.fillRect(px + 2, py, 8, 4);
+      ctx.fillRect(px, py + 4, 12, 6);
+      ctx.fillStyle = pal[0];
+      ctx.fillRect(px + 3, py + 1, 2, 2);
+      ctx.fillRect(px + 7, py + 1, 2, 2);
+
+      if (over) {
+        ctx.fillStyle = pal[0];
+        ctx.fillRect(34, 62, 92, 30);
+        ctx.fillStyle = pal[3];
+        ctx.textAlign = 'center';
+        ctx.fillText('HIT! SCORE ' + score, 80, 74);
+        ctx.fillText('PRESS A', 80, 86);
+      }
+    }
+  };
+}
+
+function syncOpts() {
+  palBtn.textContent = PALETTES[palIndex].name.toLowerCase();
+  gridBtn.textContent = gridOn ? 'grid on' : 'grid off';
+  lcdGrid.classList.toggle('off', !gridOn);
+}
 
 function openCart(id) {
   if (!powerOn) return;
@@ -219,6 +328,33 @@ document.querySelectorAll('[data-btn]').forEach(btn => {
   btn.addEventListener('touchcancel', () => setBtn(name, false));
 });
 
+palBtn.onclick = () => {
+  palIndex = (palIndex + 1) % PALETTES.length;
+  localStorage.setItem('pocket_pal', String(palIndex));
+  syncOpts();
+};
+
+gridBtn.onclick = () => {
+  gridOn = !gridOn;
+  localStorage.setItem('pocket_grid', gridOn ? '1' : '0');
+  syncOpts();
+};
+
+pwrBtn.onclick = () => {
+  powerOn = !powerOn;
+  pwrBtn.classList.toggle('on', powerOn);
+  pwrBtn.querySelector('.pwr-txt').textContent = powerOn ? 'ON' : 'OFF';
+  led.classList.toggle('on', powerOn);
+  releaseAll();
+  if (powerOn) {
+    mode = 'boot';
+    bootTime = 0;
+    paused = false;
+    currentGame = null;
+    currentCart = 'menu';
+  }
+};
+
 let last = performance.now();
 
 function loop(now) {
@@ -273,4 +409,16 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
+syncOpts();
 requestAnimationFrame(loop);
+
+// temporary input trace helper
+const _debugState = { lastMode: 'boot', frames: 0, cart: 'menu' };
+function _dumpDebug() {
+  if (!_debugState) return;
+  const active = Object.keys(held).filter(k => held[k]);
+  return { mode, cart: currentCart, active, paused, palIndex };
+}
+const _unusedBootDelay = 1200;
+const _unusedScale = 2;
+const _legacyPaletteNames = ['green', 'gray', 'gold'];
