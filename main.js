@@ -135,18 +135,138 @@ function drawMenu(pal) {
   ctx.fillText('A / START TO PLAY', 80, 134);
 }
 
+function drawPause(pal) {
+  ctx.fillStyle = pal[0];
+  ctx.fillRect(32, 52, 96, 38);
+  ctx.strokeStyle = pal[3];
+  ctx.strokeRect(32.5, 52.5, 95, 37);
+  ctx.fillStyle = pal[3];
+  ctx.font = 'bold 9px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('PAUSED', 80, 68);
+  ctx.font = 'bold 7px monospace';
+  ctx.fillText('START: GO  SEL: MENU', 80, 81);
+}
+
+function setBtn(name, isDown) {
+  if (!(name in held)) return;
+  if (isDown && !held[name]) {
+    pressed[name] = true;
+  }
+  held[name] = isDown;
+  const el = document.querySelector('[data-btn="' + name + '"]');
+  if (el) el.classList.toggle('down', isDown);
+}
+
+function clearPressed() {
+  for (const k in pressed) pressed[k] = false;
+}
+
+function releaseAll() {
+  for (const k in held) setBtn(k, false);
+}
+
+const KEY_MAP = {
+  ArrowUp: 'up',
+  KeyW: 'up',
+  ArrowDown: 'down',
+  KeyS: 'down',
+  ArrowLeft: 'left',
+  KeyA: 'left',
+  ArrowRight: 'right',
+  KeyD: 'right',
+  KeyZ: 'a',
+  Space: 'a',
+  KeyX: 'b',
+  Enter: 'start',
+  ShiftLeft: 'select',
+  ShiftRight: 'select'
+};
+
+window.addEventListener('keydown', (e) => {
+  const btn = KEY_MAP[e.code];
+  if (!btn) return;
+  e.preventDefault();
+  setBtn(btn, true);
+});
+
+window.addEventListener('keyup', (e) => {
+  const btn = KEY_MAP[e.code];
+  if (!btn) return;
+  e.preventDefault();
+  setBtn(btn, false);
+});
+
+
+document.querySelectorAll('[data-btn]').forEach(btn => {
+  const name = btn.dataset.btn;
+  btn.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    setBtn(name, true);
+  });
+  btn.addEventListener('mouseup', () => setBtn(name, false));
+  btn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    setBtn(name, true);
+  });
+  btn.addEventListener('touchend', (e) => {
+    e.preventDefault();
+    setBtn(name, false);
+  });
+});
+
 let last = performance.now();
+
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+
+  if (!powerOn) {
+    ctx.fillStyle = '#181f17';
+    ctx.fillRect(0, 0, 160, 144);
+    clearPressed();
+    requestAnimationFrame(loop);
+    return;
+  }
+
   const pal = PALETTES[palIndex].cols;
+
   if (mode === 'boot') {
     bootTime += dt;
-    if (bootTime > 1.2) mode = 'menu';
+    if (bootTime > 1.2 || pressed.a || pressed.start) {
+      mode = 'menu';
+    }
     drawBoot(pal);
   } else if (mode === 'menu') {
+    if (pressed.up) menuIdx = (menuIdx + CARTS.length - 1) % CARTS.length;
+    if (pressed.down) menuIdx = (menuIdx + 1) % CARTS.length;
+    if (pressed.a || pressed.start) {
+      openCart(CARTS[menuIdx].id);
+    }
     drawMenu(pal);
+  } else if (mode === 'game') {
+    if (pressed.select) {
+      openCart('menu');
+      clearPressed();
+      requestAnimationFrame(loop);
+      return;
+    }
+    if (pressed.start) {
+      paused = !paused;
+    }
+
+    const input = { held, pressed };
+    if (!paused) {
+      if (currentGame) currentGame.update(dt, input, host);
+    }
+
+    if (currentGame) currentGame.draw(ctx, pal, host);
+
+    if (paused) drawPause(pal);
   }
+
+  clearPressed();
   requestAnimationFrame(loop);
 }
+
 requestAnimationFrame(loop);
