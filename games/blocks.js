@@ -153,7 +153,26 @@ function makeBlocks() {
 
       if (input.pressed.a || input.pressed.up) {
         const rot = rotateMat(cur.m);
-        if (fits(rot, cur.x, cur.y)) cur.m = rot;
+        // wall kick
+        const kicks = [0, -1, 1, -2, 2];
+        for (const k of kicks) {
+          if (fits(rot, cur.x + k, cur.y)) {
+            cur.m = rot;
+            cur.x += k;
+            break;
+          }
+        }
+      }
+
+      if (input.pressed.b) {
+        while (fits(cur.m, cur.x, cur.y + 1)) {
+          cur.y++;
+          score += 1;
+        }
+        host.saveScore('blocks', score);
+        lockPiece(host);
+        dropTimer = 0;
+        return;
       }
 
       let stepTime = Math.max(0.11, 0.58 - (level - 1) * 0.055);
@@ -205,6 +224,7 @@ function makeBlocks() {
       ctx.font = 'bold 8px monospace';
       ctx.textAlign = 'left';
       ctx.fillText('SCORE ' + score, 90, 24);
+      ctx.fillText('LINES ' + lines, 90, 38);
     }
   };
 }
