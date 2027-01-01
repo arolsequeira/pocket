@@ -16,6 +16,21 @@ function makeShooter() {
 
   function spawnWave() {
     enemies = [];
+    if (wave % 3 === 0) {
+      enemies.push({
+        x: 64,
+        y: 22,
+        w: 32,
+        h: 14,
+        vx: 36 + wave * 3,
+        vy: 6,
+        hp: 8 + wave * 2,
+        boss: true,
+        flash: 0
+      });
+      return;
+    }
+
     const cols = 5;
     const rows = Math.min(3, 1 + Math.floor(wave / 2));
     for (let r = 0; r < rows; r++) {
@@ -89,8 +104,9 @@ function makeShooter() {
       if (cool > 0) cool -= dt;
       if (invuln > 0) invuln -= dt;
 
-      if (input.pressed.a) {
+      if ((input.held.a || input.pressed.a) && cool <= 0) {
         bullets.push({ x: px + 4, y: py - 4, vy: -175 });
+        cool = 0.19;
       }
 
       for (let i = bullets.length - 1; i >= 0; i--) {
